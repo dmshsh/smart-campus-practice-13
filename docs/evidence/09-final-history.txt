@@ -1,0 +1,30 @@
+$ git log --oneline --graph main
+*   3178d79 Merge pull request #4 from dmshsh/fix/duration-feedback
+|\  
+| * d677664 docs: absolute image URLs in the PR description
+| * 309bb95 docs: follow-up issue #3 and the GitHub setup script
+| * 01c381e fix(review): address human and AI review findings (#1, #2)
+| * f789de3 docs: issue bodies, PR description, screenshots and agent task spec
+| * fcaf09a test(contract): pin the 121-minute feedback with regression tests (#2)
+| * fd3e1fe fix(validation): explain how far over the limit a duration is (#1)
+|/  
+* f4432c2 chore: baseline import of Smart Campus Room Availability Checker
+
+$ git log -1 --format='%H%n%s%n%n%b' main   # merge commit
+3178d79807832b4364644a09fad672f2c8fabb6a
+Merge pull request #4 from dmshsh/fix/duration-feedback
+
+fix(validation): explain how far over the limit a duration is (#1, #2)
+
+Merged after the review gate recorded in the PR thread: human review, a
+three-role AI review whose findings were independently reproduced, and the
+decision note stating which gates are satisfied and which are not.
+$ npm test   # on main after the merge
+# tests 95
+# suites 0
+# pass 95
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 488.791892
