@@ -103,10 +103,11 @@ boundary and guard tests and are not claimed to fail on revert.
 - [x] diff limited to the validation message plus its tests and evidence
 - [x] no secrets, no `.env`, no generated files committed
 - [x] booking rules and fictional data unchanged
-- [ ] `npm run typecheck` / `lint` / `build` — **not run**: the sandbox used for this practice has
-      no network access, so `npm install` could not fetch Vite, ESLint or TypeScript. The test
-      suite runs on the bare Node test runner and needs no dependencies. To be re-run locally
-      before this is treated as release-ready.
+- [x] `npm run typecheck` / `lint` / `build` — **run locally by the author after the merge and
+      reported as passing.** They could not be run in the environment used to prepare this
+      branch, which has no network access, so `npm install` could not fetch Vite, ESLint or
+      TypeScript there; the raw output of the local run is not captured in this repository.
+      Recorded as the author's report rather than as committed evidence.
 
 ## Review
 

@@ -15,7 +15,7 @@
 | Reviewer questions answered | pass | C1–C5 answered; C1 and C4 produced code changes |
 | AI findings verified, not trusted | pass | all 19 findings re-checked by running the code; two sets of figures were corrected |
 | **Human reviewer, other than the author, approves** | **not satisfied** | the author and the reviewer are the same person for this submission |
-| `typecheck` / `lint` / `build` pass | **not run** | the sandbox has no network access, so `npm install` cannot fetch TypeScript, ESLint or Vite |
+| `typecheck` / `lint` / `build` pass | **run locally, output not captured** | could not run in the preparation environment (no network, so no `npm install`); the author ran all three locally after the merge and reported them passing. Recorded as a report, not as committed evidence |
 
 ### Justification for merging
 
@@ -30,9 +30,10 @@ limitations of the setup rather than unanswered questions about the change:
    reviews before submission, their approval is added to this thread and this line is updated.
 2. **typecheck / lint / build.** The change is plain JavaScript in a file with a matching
    `.d.ts`, and the test suite runs on the Node test runner with no dependencies, so the part
-   that could be verified was verified. The three commands must be re-run locally before this
-   change is treated as release-ready; that is written into the PR checklist as unticked rather
-   than assumed to pass.
+   that could be verified in the preparation environment was verified there. The three
+   commands were run locally by the author after the merge and reported as passing. That
+   report is not the same thing as committed evidence — the raw output is not in the
+   repository — so it is written down as a report rather than counted as a verified gate.
 
 ### What the review actually prevented
 
