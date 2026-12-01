@@ -1,0 +1,561 @@
+$ npm test
+
+> vite-react-typescript-starter@0.0.0 test
+> node --test src/availability.test.js src/time.test.js src/explain.test.js src/contract.test.js
+
+TAP version 13
+# Subtest: AC1: rejects start === end (zero-length interval)
+ok 1 - AC1: rejects start === end (zero-length interval)
+  ---
+  duration_ms: 1.315952
+  type: 'test'
+  ...
+# Subtest: AC1: rejects a reversed interval (end before start)
+ok 2 - AC1: rejects a reversed interval (end before start)
+  ---
+  duration_ms: 0.266909
+  type: 'test'
+  ...
+# Subtest: AC1: rejects a request in the past (start before NOW)
+ok 3 - AC1: rejects a request in the past (start before NOW)
+  ---
+  duration_ms: 0.173981
+  type: 'test'
+  ...
+# Subtest: AC1: a request starting exactly at NOW is not "in the past" (documents current behavior)
+ok 4 - AC1: a request starting exactly at NOW is not "in the past" (documents current behavior)
+  ---
+  duration_ms: 0.148159
+  type: 'test'
+  ...
+# Subtest: AC2: accepts exactly 120 minutes
+ok 5 - AC2: accepts exactly 120 minutes
+  ---
+  duration_ms: 0.203565
+  type: 'test'
+  ...
+# Subtest: AC2: rejects 121 minutes
+ok 6 - AC2: rejects 121 minutes
+  ---
+  duration_ms: 0.11777
+  type: 'test'
+  ...
+# Subtest: AC3: rejects a blocked room even for an otherwise valid, free slot
+ok 7 - AC3: rejects a blocked room even for an otherwise valid, free slot
+  ---
+  duration_ms: 0.236004
+  type: 'test'
+  ...
+# Subtest: AC4: rejects a request fully inside an existing booking
+ok 8 - AC4: rejects a request fully inside an existing booking
+  ---
+  duration_ms: 0.175833
+  type: 'test'
+  ...
+# Subtest: AC4: rejects a request overlapping the start of a booking
+ok 9 - AC4: rejects a request overlapping the start of a booking
+  ---
+  duration_ms: 0.324672
+  type: 'test'
+  ...
+# Subtest: AC4: rejects a request overlapping the end of a booking
+ok 10 - AC4: rejects a request overlapping the end of a booking
+  ---
+  duration_ms: 0.38142
+  type: 'test'
+  ...
+# Subtest: AC4: rejects a 1-minute overlap with the first booking (10:59-12:00 vs 10:00-11:00)
+ok 11 - AC4: rejects a 1-minute overlap with the first booking (10:59-12:00 vs 10:00-11:00)
+  ---
+  duration_ms: 0.155013
+  type: 'test'
+  ...
+# Subtest: AC4: rejects a 1-minute overlap with the second booking (12:00-13:01 vs 13:00-14:00)
+ok 12 - AC4: rejects a 1-minute overlap with the second booking (12:00-13:01 vs 13:00-14:00)
+  ---
+  duration_ms: 0.093619
+  type: 'test'
+  ...
+# Subtest: AC4: allows a request that starts exactly when a booking ends (11:00-12:00)
+ok 13 - AC4: allows a request that starts exactly when a booking ends (11:00-12:00)
+  ---
+  duration_ms: 0.071707
+  type: 'test'
+  ...
+# Subtest: AC4: allows a request that ends exactly when a booking starts (12:00-13:00)
+ok 14 - AC4: allows a request that ends exactly when a booking starts (12:00-13:00)
+  ---
+  duration_ms: 0.074429
+  type: 'test'
+  ...
+# Subtest: AC4: allows a request touching two bookings at both endpoints (11:00-13:00)
+ok 15 - AC4: allows a request touching two bookings at both endpoints (11:00-13:00)
+  ---
+  duration_ms: 0.064758
+  type: 'test'
+  ...
+# Subtest: AC4: allows a request ending exactly when the first booking starts (09:00-10:00)
+ok 16 - AC4: allows a request ending exactly when the first booking starts (09:00-10:00)
+  ---
+  duration_ms: 0.060402
+  type: 'test'
+  ...
+# Subtest: AC4: a booking of another room (R-202, 15:00-16:00) does not block R-101
+ok 17 - AC4: a booking of another room (R-202, 15:00-16:00) does not block R-101
+  ---
+  duration_ms: 0.089575
+  type: 'test'
+  ...
+# Subtest: AC4: the same slot is rejected for the room that owns the booking (R-202)
+ok 18 - AC4: the same slot is rejected for the room that owns the booking (R-202)
+  ---
+  duration_ms: 0.086742
+  type: 'test'
+  ...
+# Subtest: AC5: does not mutate the bookings array (order and content)
+ok 19 - AC5: does not mutate the bookings array (order and content)
+  ---
+  duration_ms: 1.794572
+  type: 'test'
+  ...
+# Subtest: AC5: works on a frozen bookings array (any write would throw in strict mode)
+ok 20 - AC5: works on a frozen bookings array (any write would throw in strict mode)
+  ---
+  duration_ms: 0.218395
+  type: 'test'
+  ...
+# Subtest: AC5: booking fixtures keep their exact values and order after many checks
+ok 21 - AC5: booking fixtures keep their exact values and order after many checks
+  ---
+  duration_ms: 0.24122
+  type: 'test'
+  ...
+# Subtest: fixtures: ROOM, BOOKINGS and every booking are frozen
+ok 22 - fixtures: ROOM, BOOKINGS and every booking are frozen
+  ---
+  duration_ms: 0.160978
+  type: 'test'
+  ...
+# Subtest: T1 valid free interval 09:00 + 30 min -> Available
+ok 23 - T1 valid free interval 09:00 + 30 min -> Available
+  ---
+  duration_ms: 1.771911
+  type: 'test'
+  ...
+# Subtest: T2 overlap 10:30 + 30 min (booking 10:00–11:00) -> Unavailable OVERLAP
+ok 24 - T2 overlap 10:30 + 30 min (booking 10:00–11:00) -> Unavailable OVERLAP
+  ---
+  duration_ms: 0.3532
+  type: 'test'
+  ...
+# Subtest: T3 blocked room 09:00 + 30 min -> Unavailable ROOM_BLOCKED
+ok 25 - T3 blocked room 09:00 + 30 min -> Unavailable ROOM_BLOCKED
+  ---
+  duration_ms: 0.152764
+  type: 'test'
+  ...
+# Subtest: T4 duration 0 -> validation error DURATION_NOT_POSITIVE
+ok 26 - T4 duration 0 -> validation error DURATION_NOT_POSITIVE
+  ---
+  duration_ms: 0.142761
+  type: 'test'
+  ...
+# Subtest: T5 duration 121 -> validation error DURATION_TOO_LONG
+ok 27 - T5 duration 121 -> validation error DURATION_TOO_LONG
+  ---
+  duration_ms: 0.166859
+  type: 'test'
+  ...
+# Subtest: T6 past start 07:00 (NOW 08:00) -> validation error START_IN_PAST
+ok 28 - T6 past start 07:00 (NOW 08:00) -> validation error START_IN_PAST
+  ---
+  duration_ms: 0.11008
+  type: 'test'
+  ...
+# Subtest: T7 adjacent 11:00 + 120 min (touches 11:00 end and 13:00 start) -> Available
+ok 29 - T7 adjacent 11:00 + 120 min (touches 11:00 end and 13:00 start) -> Available
+  ---
+  duration_ms: 0.126842
+  type: 'test'
+  ...
+# Subtest: T8 booking data unchanged after T1–T7
+ok 30 - T8 booking data unchanged after T1–T7
+  ---
+  duration_ms: 0.142757
+  type: 'test'
+  ...
+# Subtest: E1 duration 120 is accepted (upper boundary)
+ok 31 - E1 duration 120 is accepted (upper boundary)
+  ---
+  duration_ms: 0.242157
+  type: 'test'
+  ...
+# Subtest: E2 duration 1 is accepted (lower boundary)
+ok 32 - E2 duration 1 is accepted (lower boundary)
+  ---
+  duration_ms: 0.268173
+  type: 'test'
+  ...
+# Subtest: E3 start exactly at NOW (08:00) is not in the future
+ok 33 - E3 start exactly at NOW (08:00) is not in the future
+  ---
+  duration_ms: 0.102307
+  type: 'test'
+  ...
+# Subtest: E4 malformed / empty start time fails closed
+ok 34 - E4 malformed / empty start time fails closed
+  ---
+  duration_ms: 0.146199
+  type: 'test'
+  ...
+# Subtest: E5 non-integer / empty / text duration -> INVALID_DURATION
+ok 35 - E5 non-integer / empty / text duration -> INVALID_DURATION
+  ---
+  duration_ms: 0.202525
+  type: 'test'
+  ...
+# Subtest: E6 negative duration -> DURATION_NOT_POSITIVE; numeric string accepted
+ok 36 - E6 negative duration -> DURATION_NOT_POSITIVE; numeric string accepted
+  ---
+  duration_ms: 0.068622
+  type: 'test'
+  ...
+# Subtest: E7 overlap that only partly covers a booking (12:30 + 60 -> 13:30)
+ok 37 - E7 overlap that only partly covers a booking (12:30 + 60 -> 13:30)
+  ---
+  duration_ms: 0.861623
+  type: 'test'
+  ...
+# Subtest: E8 R-202 booking does not affect R-101 (15:00 + 60)
+ok 38 - E8 R-202 booking does not affect R-101 (15:00 + 60)
+  ---
+  duration_ms: 0.094918
+  type: 'test'
+  ...
+# Subtest: E9 validation runs before blocked flag (invalid input reported first)
+ok 39 - E9 validation runs before blocked flag (invalid input reported first)
+  ---
+  duration_ms: 0.046878
+  type: 'test'
+  ...
+# Subtest: E10 validateRequest computes end = start + duration
+ok 40 - E10 validateRequest computes end = start + duration
+  ---
+  duration_ms: 0.058441
+  type: 'test'
+  ...
+# Subtest: R1 duration 121 -> message names the limit, the entered value and how far over
+ok 41 - R1 duration 121 -> message names the limit, the entered value and how far over
+  ---
+  duration_ms: 0.128811
+  type: 'test'
+  ...
+# Subtest: R2 duration 121 message is no longer the generic text
+ok 42 - R2 duration 121 message is no longer the generic text
+  ---
+  duration_ms: 0.05918
+  type: 'test'
+  ...
+# Subtest: R3 over-limit minutes are pluralised (145 -> "25 minutes over")
+ok 43 - R3 over-limit minutes are pluralised (145 -> "25 minutes over")
+  ---
+  duration_ms: 0.046292
+  type: 'test'
+  ...
+# Subtest: R4 duration 120 stays valid and never shows the too-long message
+ok 44 - R4 duration 120 stays valid and never shows the too-long message
+  ---
+  duration_ms: 0.055621
+  type: 'test'
+  ...
+# Subtest: R5 duration 0 keeps its own message, not the too-long one
+ok 45 - R5 duration 0 keeps its own message, not the too-long one
+  ---
+  duration_ms: 0.038264
+  type: 'test'
+  ...
+# Subtest: R6 formatDurationTooLong falls back to the generic text for unusable input
+ok 46 - R6 formatDurationTooLong falls back to the generic text for unusable input
+  ---
+  duration_ms: 0.061109
+  type: 'test'
+  ...
+# Subtest: R7 an over-limit request does not touch the bookings (AC5)
+ok 47 - R7 an over-limit request does not touch the bookings (AC5)
+  ---
+  duration_ms: 0.170261
+  type: 'test'
+  ...
+# Subtest: TC-01 available: explanation agrees and uses only supplied facts
+ok 48 - TC-01 available: explanation agrees and uses only supplied facts
+  ---
+  duration_ms: 3.021348
+  type: 'test'
+  ...
+# Subtest: TC-02 overlap: explanation says not available and invents no booking details
+ok 49 - TC-02 overlap: explanation says not available and invents no booking details
+  ---
+  duration_ms: 0.727403
+  type: 'test'
+  ...
+# Subtest: TC-03 blocked room
+ok 50 - TC-03 blocked room
+  ---
+  duration_ms: 0.363385
+  type: 'test'
+  ...
+# Subtest: TC-04 invalid time (end before start)
+ok 51 - TC-04 invalid time (end before start)
+  ---
+  duration_ms: 0.246183
+  type: 'test'
+  ...
+# Subtest: TC-05 past time
+ok 52 - TC-05 past time
+  ---
+  duration_ms: 0.301647
+  type: 'test'
+  ...
+# Subtest: too long booking (TOO_LONG) is explained with the 120-minute rule
+ok 53 - too long booking (TOO_LONG) is explained with the 120-minute rule
+  ---
+  duration_ms: 1.260035
+  type: 'test'
+  ...
+# Subtest: every explanation is at most two sentences and 280 characters
+ok 54 - every explanation is at most two sentences and 280 characters
+  ---
+  duration_ms: 1.08944
+  type: 'test'
+  ...
+# Subtest: TC-06 empty input is rejected (no model call)
+ok 55 - TC-06 empty input is rejected (no model call)
+  ---
+  duration_ms: 0.221857
+  type: 'test'
+  ...
+# Subtest: TC-07 overly long input is rejected
+ok 56 - TC-07 overly long input is rejected
+  ---
+  duration_ms: 0.258209
+  type: 'test'
+  ...
+# Subtest: malformed input is rejected (bad time, unknown reason, extra field, injected text)
+ok 57 - malformed input is rejected (bad time, unknown reason, extra field, injected text)
+  ---
+  duration_ms: 0.346846
+  type: 'test'
+  ...
+# Subtest: inconsistent status (isAvailable vs reasonCode) is rejected
+ok 58 - inconsistent status (isAvailable vs reasonCode) is rejected
+  ---
+  duration_ms: 0.120143
+  type: 'test'
+  ...
+# Subtest: TC-08 timeout produces a deterministic fallback quickly
+ok 59 - TC-08 timeout produces a deterministic fallback quickly
+  ---
+  duration_ms: 100.799477
+  type: 'test'
+  ...
+# Subtest: TC-09 simulated API failure produces fallback
+ok 60 - TC-09 simulated API failure produces fallback
+  ---
+  duration_ms: 0.443195
+  type: 'test'
+  ...
+# Subtest: no adapter (no API key available) produces fallback
+ok 61 - no adapter (no API key available) produces fallback
+  ---
+  duration_ms: 0.172964
+  type: 'test'
+  ...
+# Subtest: TC-10 output contradicting the status is rejected, status unchanged
+ok 62 - TC-10 output contradicting the status is rejected, status unchanged
+  ---
+  duration_ms: 0.415795
+  type: 'test'
+  ...
+# Subtest: TC-11 invented booking details and malformed output are rejected
+ok 63 - TC-11 invented booking details and malformed output are rejected
+  ---
+  duration_ms: 0.230881
+  type: 'test'
+  ...
+# Subtest: output validator enforces shape, length, sentences, formatting and dates
+ok 64 - output validator enforces shape, length, sentences, formatting and dates
+  ---
+  duration_ms: 0.221649
+  type: 'test'
+  ...
+# Subtest: context is minimal: no booking list, other rooms or personal data
+ok 65 - context is minimal: no booking list, other rooms or personal data
+  ---
+  duration_ms: 0.253647
+  type: 'test'
+  ...
+# Subtest: system instruction limits the model to supplied facts and forbids overriding the status
+ok 66 - system instruction limits the model to supplied facts and forbids overriding the status
+  ---
+  duration_ms: 0.092135
+  type: 'test'
+  ...
+# Subtest: explanation result never carries a status field (UI cannot take a decision from it)
+ok 67 - explanation result never carries a status field (UI cannot take a decision from it)
+  ---
+  duration_ms: 0.35754
+  type: 'test'
+  ...
+# Subtest: booking fixtures are unchanged after explanations (AC1/AC5 regression)
+ok 68 - booking fixtures are unchanged after explanations (AC1/AC5 regression)
+  ---
+  duration_ms: 50.379327
+  type: 'test'
+  ...
+# Subtest: F1: phrases that contradict an AVAILABLE status are rejected
+ok 69 - F1: phrases that contradict an AVAILABLE status are rejected
+  ---
+  duration_ms: 0.559526
+  type: 'test'
+  ...
+# Subtest: F1: phrases that contradict an UNAVAILABLE status are rejected
+ok 70 - F1: phrases that contradict an UNAVAILABLE status are rejected
+  ---
+  duration_ms: 0.16052
+  type: 'test'
+  ...
+# Subtest: F1: correct phrasings, including contractions, are still accepted
+ok 71 - F1: correct phrasings, including contractions, are still accepted
+  ---
+  duration_ms: 0.102535
+  type: 'test'
+  ...
+# Subtest: F2: invented people, rooms, numbers and clock words are rejected
+ok 72 - F2: invented people, rooms, numbers and clock words are rejected
+  ---
+  duration_ms: 0.185386
+  type: 'test'
+  ...
+# Subtest: F2: sentences without a space after the full stop are still counted
+ok 73 - F2: sentences without a space after the full stop are still counted
+  ---
+  duration_ms: 0.060904
+  type: 'test'
+  ...
+# Subtest: F1/F2: every deterministic template passes the stricter validator
+ok 74 - F1/F2: every deterministic template passes the stricter validator
+  ---
+  duration_ms: 0.455698
+  type: 'test'
+  ...
+# Subtest: parses 09:30
+ok 75 - parses 09:30
+  ---
+  duration_ms: 1.737625
+  type: 'test'
+  ...
+# Subtest: parses 00:00 (midnight)
+ok 76 - parses 00:00 (midnight)
+  ---
+  duration_ms: 0.192747
+  type: 'test'
+  ...
+# Subtest: parses 23:59 (last minute)
+ok 77 - parses 23:59 (last minute)
+  ---
+  duration_ms: 0.102377
+  type: 'test'
+  ...
+# Subtest: returns NaN for ""
+ok 78 - returns NaN for ""
+  ---
+  duration_ms: 0.158315
+  type: 'test'
+  ...
+# Subtest: returns NaN for "9"
+ok 79 - returns NaN for "9"
+  ---
+  duration_ms: 0.120583
+  type: 'test'
+  ...
+# Subtest: returns NaN for "10"
+ok 80 - returns NaN for "10"
+  ---
+  duration_ms: 0.06152
+  type: 'test'
+  ...
+# Subtest: returns NaN for "9:30"
+ok 81 - returns NaN for "9:30"
+  ---
+  duration_ms: 0.056814
+  type: 'test'
+  ...
+# Subtest: returns NaN for "24:00"
+ok 82 - returns NaN for "24:00"
+  ---
+  duration_ms: 0.054887
+  type: 'test'
+  ...
+# Subtest: returns NaN for "12:60"
+ok 83 - returns NaN for "12:60"
+  ---
+  duration_ms: 0.178236
+  type: 'test'
+  ...
+# Subtest: returns NaN for "25:99"
+ok 84 - returns NaN for "25:99"
+  ---
+  duration_ms: 0.282686
+  type: 'test'
+  ...
+# Subtest: returns NaN for "ab:cd"
+ok 85 - returns NaN for "ab:cd"
+  ---
+  duration_ms: 0.1021
+  type: 'test'
+  ...
+# Subtest: returns NaN for " 09:30"
+ok 86 - returns NaN for " 09:30"
+  ---
+  duration_ms: 0.050391
+  type: 'test'
+  ...
+# Subtest: returns NaN for undefined
+ok 87 - returns NaN for undefined
+  ---
+  duration_ms: 0.040619
+  type: 'test'
+  ...
+# Subtest: returns NaN for null
+ok 88 - returns NaN for null
+  ---
+  duration_ms: 0.035055
+  type: 'test'
+  ...
+# Subtest: returns NaN for 930
+ok 89 - returns NaN for 930
+  ---
+  duration_ms: 0.034353
+  type: 'test'
+  ...
+# Subtest: uses the day argument (2026-10-28 differs from 2026-10-27)
+ok 90 - uses the day argument (2026-10-28 differs from 2026-10-27)
+  ---
+  duration_ms: 0.072523
+  type: 'test'
+  ...
+# Subtest: returns NaN when the day argument is malformed
+ok 91 - returns NaN when the day argument is malformed
+  ---
+  duration_ms: 0.046757
+  type: 'test'
+  ...
+1..91
+# tests 91
+# suites 0
+# pass 91
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 423.497096
