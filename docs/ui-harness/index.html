@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Campus — validation message harness (Practice #13)</title>
+<link rel="stylesheet" href="../../src/index.css" />
+<style>
+  .harness-note {
+    margin: 0; padding: 10px 14px; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #1f2937; color: #e5e7eb; text-align: center;
+  }
+</style>
+</head>
+<body>
+<p class="harness-note">
+  Static harness — imports the real <code>src/contract.js</code>, <code>src/fixtures.js</code> and
+  <code>src/index.css</code>. The React layer (<code>src/App.tsx</code>) is not bundled here because the
+  offline sandbox could not install Vite; the markup below is the same as the app's result card.
+</p>
+<div class="page">
+  <div class="shell">
+    <header class="header">
+      <h1>Smart Campus — Room Availability</h1>
+      <p class="sub">Check whether Room R-101 is free for a new booking.</p>
+      <div class="clock"><span>Demo clock (NOW): <span id="day"></span> 08:00 UTC</span></div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <form class="card" id="form" novalidate>
+          <h2>Availability check</h2>
+
+          <div class="field">
+            <label for="start">Start time (HH:MM, UTC)</label>
+            <input id="start" type="time" value="09:00" />
+          </div>
+
+          <div class="field">
+            <label for="duration">Duration (minutes, 1–120)</label>
+            <input id="duration" type="text" inputmode="numeric" autocomplete="off" maxlength="6"
+                   value="121" aria-describedby="result-status" />
+          </div>
+
+          <label class="row">
+            <input id="blocked" type="checkbox" />
+            <span>Room is blocked</span>
+          </label>
+
+          <button class="btn" type="submit">Check availability</button>
+        </form>
+
+        <div id="result-status" class="result idle" role="status" aria-live="polite" style="margin-top:16px">
+          <span>Enter a start time and duration, then press “Check availability”.</span>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h2>Bookings for today</h2>
+        <ul class="bookings" id="bookings"></ul>
+        <p class="legend">All times UTC. List order is fixed and not sorted. Checks never change this list.</p>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { checkRoom } from '../../src/contract.js';
+  import { NOW, DAY, ROOM, BOOKINGS } from '../../src/fixtures.js';
+
+  const hhmm = (ms) => new Date(ms).toISOString().slice(11, 16);
+  const addMinutes = (t, min) => {
+    const [h, m] = t.split(':').map(Number);
+    const total = (h * 60 + m + min) % 1440;
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  };
+
+  document.getElementById('day').textContent = DAY;
+  document.getElementById('bookings').innerHTML = BOOKINGS.map(
+    (b) => `<li class="booking${b.roomId === ROOM.id ? '' : ' other'}">
+      <span class="times">${hhmm(b.start)}–${hhmm(b.end)}</span>
+      <span class="room-tag">${b.roomId}</span></li>`
+  ).join('');
+
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+  document.getElementById('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const start = document.getElementById('start').value;
+    const durationMin = document.getElementById('duration').value;
+    const blocked = document.getElementById('blocked').checked;
+
+    const r = checkRoom({ startTime: start, durationMin, blocked }, { room: ROOM, bookings: BOOKINGS, day: DAY, now: NOW });
+    const box = document.getElementById('result-status');
+    box.className = `result ${r.available ? 'available' : 'unavailable'}`;
+    const statusText = r.kind === 'validation' ? 'Invalid input' : r.available ? 'Available' : 'Unavailable';
+    const requested =
+      r.kind === 'decision'
+        ? `<div class="reason">Requested: ${DAY} ${start} → ${addMinutes(start, Number(durationMin))} UTC (${Number(durationMin)} min)</div>`
+        : '';
+    box.innerHTML = `
+      <div class="label">${r.kind === 'validation' ? 'Validation error (nothing was checked)' : 'Confirmed status (booking rules)'}</div>
+      <div class="status" data-testid="status">${statusText}</div>
+      <div class="reason"><strong data-testid="reason-code">${r.reasonCode}</strong> — ${esc(r.message)}</div>
+      ${requested}`;
+  });
+</script>
+</body>
+</html>

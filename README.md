@@ -10,8 +10,18 @@ Team workflow and collaboration practice (Git, issue tracking, code review) for 
 - **Source of the parent project:** https://bolt.new/~/sb1-nnrnvsjg
 - **Previous practice repository:** https://github.com/dmshsh/smart-campus-practice-12
 
-The assignment report (issues, pull request, review evidence, test table, evidence matrix)
-is in [`docs/PRACTICE-13-REPORT.md`](docs/PRACTICE-13-REPORT.md) once the work is merged.
+**The assignment report is [`docs/PRACTICE-13-REPORT.md`](docs/PRACTICE-13-REPORT.md)** — tasks
+01–09, evidence matrix, test table and reflection. It is added to `main` after the pull request
+is merged, so it can record the merge commit.
+
+| Also in `docs/` | |
+|---|---|
+| `github/issue-1.md`, `issue-2.md`, `issue-3.md` | the issue bodies |
+| `github/pull-request.md` | the PR description |
+| `github/review/` | human review, AI review log, author responses, merge decision |
+| `agent-task-issue-2.md` | Task 08 — bounded background-agent task specification |
+| `evidence/` | raw test output, before/after runs, sensitivity runs |
+| `screenshots/` | before/after of the validation message, desktop and 375px |
 
 ## What the app does
 

@@ -1,0 +1,303 @@
+# Sensitivity check (round 2) — the Issue #2 regression tests run against the BASELINE contract.js.
+# R7/R8 import formatDurationTooLong, which does not exist at the baseline, so they are excluded here.
+# Everything else runs unchanged.
+
+$ node --test src/contract.test.js
+TAP version 13
+# Subtest: T1 valid free interval 09:00 + 30 min -> Available
+ok 1 - T1 valid free interval 09:00 + 30 min -> Available
+  ---
+  duration_ms: 1.699909
+  type: 'test'
+  ...
+# Subtest: T2 overlap 10:30 + 30 min (booking 10:00–11:00) -> Unavailable OVERLAP
+ok 2 - T2 overlap 10:30 + 30 min (booking 10:00–11:00) -> Unavailable OVERLAP
+  ---
+  duration_ms: 0.247045
+  type: 'test'
+  ...
+# Subtest: T3 blocked room 09:00 + 30 min -> Unavailable ROOM_BLOCKED
+ok 3 - T3 blocked room 09:00 + 30 min -> Unavailable ROOM_BLOCKED
+  ---
+  duration_ms: 0.137237
+  type: 'test'
+  ...
+# Subtest: T4 duration 0 -> validation error DURATION_NOT_POSITIVE
+ok 4 - T4 duration 0 -> validation error DURATION_NOT_POSITIVE
+  ---
+  duration_ms: 0.175911
+  type: 'test'
+  ...
+# Subtest: T5 duration 121 -> validation error DURATION_TOO_LONG
+ok 5 - T5 duration 121 -> validation error DURATION_TOO_LONG
+  ---
+  duration_ms: 0.15278
+  type: 'test'
+  ...
+# Subtest: T6 past start 07:00 (NOW 08:00) -> validation error START_IN_PAST
+ok 6 - T6 past start 07:00 (NOW 08:00) -> validation error START_IN_PAST
+  ---
+  duration_ms: 0.079608
+  type: 'test'
+  ...
+# Subtest: T7 adjacent 11:00 + 120 min (touches 11:00 end and 13:00 start) -> Available
+ok 7 - T7 adjacent 11:00 + 120 min (touches 11:00 end and 13:00 start) -> Available
+  ---
+  duration_ms: 0.117161
+  type: 'test'
+  ...
+# Subtest: T8 booking data unchanged after T1–T7
+ok 8 - T8 booking data unchanged after T1–T7
+  ---
+  duration_ms: 0.131389
+  type: 'test'
+  ...
+# Subtest: E1 duration 120 is accepted (upper boundary)
+ok 9 - E1 duration 120 is accepted (upper boundary)
+  ---
+  duration_ms: 0.2574
+  type: 'test'
+  ...
+# Subtest: E2 duration 1 is accepted (lower boundary)
+ok 10 - E2 duration 1 is accepted (lower boundary)
+  ---
+  duration_ms: 0.361574
+  type: 'test'
+  ...
+# Subtest: E3 start exactly at NOW (08:00) is not in the future
+ok 11 - E3 start exactly at NOW (08:00) is not in the future
+  ---
+  duration_ms: 0.126979
+  type: 'test'
+  ...
+# Subtest: E4 malformed / empty start time fails closed
+ok 12 - E4 malformed / empty start time fails closed
+  ---
+  duration_ms: 0.438502
+  type: 'test'
+  ...
+# Subtest: E5 non-integer / empty / text duration -> INVALID_DURATION
+ok 13 - E5 non-integer / empty / text duration -> INVALID_DURATION
+  ---
+  duration_ms: 0.253452
+  type: 'test'
+  ...
+# Subtest: E6 negative duration -> DURATION_NOT_POSITIVE; numeric string accepted
+ok 14 - E6 negative duration -> DURATION_NOT_POSITIVE; numeric string accepted
+  ---
+  duration_ms: 0.161229
+  type: 'test'
+  ...
+# Subtest: E7 overlap that only partly covers a booking (12:30 + 60 -> 13:30)
+ok 15 - E7 overlap that only partly covers a booking (12:30 + 60 -> 13:30)
+  ---
+  duration_ms: 0.16387
+  type: 'test'
+  ...
+# Subtest: E8 R-202 booking does not affect R-101 (15:00 + 60)
+ok 16 - E8 R-202 booking does not affect R-101 (15:00 + 60)
+  ---
+  duration_ms: 0.118107
+  type: 'test'
+  ...
+# Subtest: E9 validation runs before blocked flag (invalid input reported first)
+ok 17 - E9 validation runs before blocked flag (invalid input reported first)
+  ---
+  duration_ms: 0.088817
+  type: 'test'
+  ...
+# Subtest: E10 validateRequest computes end = start + duration
+ok 18 - E10 validateRequest computes end = start + duration
+  ---
+  duration_ms: 0.075358
+  type: 'test'
+  ...
+# Subtest: R1 duration 121 -> message names the limit, the entered value and how far over
+not ok 19 - R1 duration 121 -> message names the limit, the entered value and how far over
+  ---
+  duration_ms: 0.607363
+  type: 'test'
+  location: '/home/claude/wt2/src/contract.test.js:116:1'
+  failureType: 'testCodeFailure'
+  error: '121'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Duration must be at most 120 minutes.'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/wt2/src/contract.test.js:125:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R2 duration 121 message is no longer the generic text
+not ok 20 - R2 duration 121 message is no longer the generic text
+  ---
+  duration_ms: 0.285885
+  type: 'test'
+  location: '/home/claude/wt2/src/contract.test.js:131:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be strictly unequal to:
+    
+    'Duration must be at most 120 minutes.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Duration must be at most 120 minutes.'
+  actual: 'Duration must be at most 120 minutes.'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/wt2/src/contract.test.js:132:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R3 the over-limit amount is correct and pluralised
+not ok 21 - R3 the over-limit amount is correct and pluralised
+  ---
+  duration_ms: 0.204869
+  type: 'test'
+  location: '/home/claude/wt2/src/contract.test.js:135:1'
+  failureType: 'testCodeFailure'
+  error: '121'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Duration must be at most 120 minutes.'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/wt2/src/contract.test.js:143:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R4 the 120-minute boundary is accepted and reads differently from 121
+ok 22 - R4 the 120-minute boundary is accepted and reads differently from 121
+  ---
+  duration_ms: 0.088297
+  type: 'test'
+  ...
+# Subtest: R5 duration 119 just under the limit is still accepted
+ok 23 - R5 duration 119 just under the limit is still accepted
+  ---
+  duration_ms: 0.047408
+  type: 'test'
+  ...
+# Subtest: R6 duration 0 keeps its own message, not the too-long one
+ok 24 - R6 duration 0 keeps its own message, not the too-long one
+  ---
+  duration_ms: 0.041575
+  type: 'test'
+  ...
+# Subtest: R9 the message stays within the length the UI is designed for
+ok 25 - R9 the message stays within the length the UI is designed for
+  ---
+  duration_ms: 0.042498
+  type: 'test'
+  ...
+# Subtest: R10 an over-limit request short-circuits before the bookings are read (AC5)
+ok 26 - R10 an over-limit request short-circuits before the bookings are read (AC5)
+  ---
+  duration_ms: 0.074199
+  type: 'test'
+  ...
+# Subtest: R11 a decision that does read the bookings still does not mutate them (AC5)
+ok 27 - R11 a decision that does read the bookings still does not mutate them (AC5)
+  ---
+  duration_ms: 0.142576
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 24
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74.595953
+
+$ node scripts/practice13-cases.mjs
+demo clock: 2026-10-27 08:00 UTC, room R-101
+bookings  : R-101 13:00-14:00 | R-101 10:00-11:00 | R-202 15:00-16:00
+
+C1 PASS  duration 0
+      expected reasonCode : DURATION_NOT_POSITIVE  -> match
+      observed reasonCode : DURATION_NOT_POSITIVE (kind=validation, available=false)
+      expected in message : "greater than 0"  -> match
+      message shown to user: Duration must be greater than 0 minutes.
+
+C2 PASS  duration 120 on a free slot (11:00-13:00)
+      expected reasonCode : OK  -> match
+      observed reasonCode : OK (kind=decision, available=true)
+      expected in message : "free for the whole requested interval"  -> match
+      message shown to user: Available — the room is free for the whole requested interval.
+
+C3 FAIL  duration 121 (the change under review)
+      expected reasonCode : DURATION_TOO_LONG  -> match
+      observed reasonCode : DURATION_TOO_LONG (kind=validation, available=false)
+      expected in message : "you entered 121, which is 1 minute over the limit"  -> MISMATCH
+      message shown to user: Duration must be at most 120 minutes.
+
+C4 FAIL  duration 145 (plural over-limit)
+      expected reasonCode : DURATION_TOO_LONG  -> match
+      observed reasonCode : DURATION_TOO_LONG (kind=validation, available=false)
+      expected in message : "you entered 145, which is 25 minutes over the limit"  -> MISMATCH
+      message shown to user: Duration must be at most 120 minutes.
+
+C5 PASS  overlap 10:30 + 30 (booking 10:00-11:00)
+      expected reasonCode : OVERLAP  -> match
+      observed reasonCode : OVERLAP (kind=decision, available=false)
+      expected in message : "overlaps an existing booking"  -> match
+      message shown to user: Unavailable — the requested interval overlaps an existing booking.
+
+C6 PASS  blocked room 09:00 + 30
+      expected reasonCode : ROOM_BLOCKED  -> match
+      observed reasonCode : ROOM_BLOCKED (kind=decision, available=false)
+      expected in message : "the room is blocked"  -> match
+      message shown to user: Unavailable — the room is blocked.
+
+C7 PASS  adjacent 11:00 + 60 (touches 11:00 end)
+      expected reasonCode : OK  -> match
+      observed reasonCode : OK (kind=decision, available=true)
+      expected in message : "free for the whole requested interval"  -> match
+      message shown to user: Available — the room is free for the whole requested interval.
+
+C8 PASS  adjacent 12:00 + 60 (touches 13:00 start)
+      expected reasonCode : OK  -> match
+      observed reasonCode : OK (kind=decision, available=true)
+      expected in message : "free for the whole requested interval"  -> match
+      message shown to user: Available — the room is free for the whole requested interval.
+
+C9 PASS  past start 07:00 (clock is 08:00)
+      expected reasonCode : START_IN_PAST  -> match
+      observed reasonCode : START_IN_PAST (kind=validation, available=false)
+      expected in message : "must be in the future"  -> match
+      message shown to user: Start time must be in the future (after 08:00 on the demo clock).
+
+C10 PASS  invalid duration "abc"
+      expected reasonCode : INVALID_DURATION  -> match
+      observed reasonCode : INVALID_DURATION (kind=validation, available=false)
+      expected in message : "whole number of minutes"  -> match
+      message shown to user: Enter the duration as a whole number of minutes.
+
+C11 FAIL  duration 121 entered as text, as the UI sends it
+      expected reasonCode : DURATION_TOO_LONG  -> match
+      observed reasonCode : DURATION_TOO_LONG (kind=validation, available=false)
+      expected in message : "you entered 121, which is 1 minute over the limit"  -> MISMATCH
+      message shown to user: Duration must be at most 120 minutes.
+
+C12 PASS  existing bookings unchanged after all checks (AC5)
+
+3 CASE(S) FAILED
+exit code: 1
