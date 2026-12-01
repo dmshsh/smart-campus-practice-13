@@ -42,10 +42,11 @@ DURATION_TOO_LONG — Duration must be at most 120 minutes — you entered 121, 
 
 ## Before / after
 
-![before and after](../screenshots/03-before-after-compare.png)
+![before and after](https://raw.githubusercontent.com/dmshsh/smart-campus-practice-13/309bb95cd13c9e16ccdb5b9b10d76ae444d1776e/docs/screenshots/03-before-after-compare.png)
 
-Full-page captures: [`docs/screenshots/01-before-121-full.png`](../screenshots/01-before-121-full.png),
-[`docs/screenshots/02-after-121-full.png`](../screenshots/02-after-121-full.png).
+Full-page captures: [`01-before-121-full.png`](https://github.com/dmshsh/smart-campus-practice-13/blob/309bb95cd13c9e16ccdb5b9b10d76ae444d1776e/docs/screenshots/01-before-121-full.png),
+[`02-after-121-full.png`](https://github.com/dmshsh/smart-campus-practice-13/blob/309bb95cd13c9e16ccdb5b9b10d76ae444d1776e/docs/screenshots/02-after-121-full.png),
+and the 375px check [`04-after-121-mobile-375.png`](https://github.com/dmshsh/smart-campus-practice-13/blob/309bb95cd13c9e16ccdb5b9b10d76ae444d1776e/docs/screenshots/04-after-121-mobile-375.png).
 Both were taken from `docs/ui-harness/index.html`, which imports the real `src/contract.js`,
 `src/fixtures.js` and `src/index.css`. The React layer is not bundled in them, because the
 offline sandbox used for this practice could not install Vite — the message itself comes from
