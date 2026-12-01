@@ -24,6 +24,8 @@ export interface CheckResult {
 
 export const MESSAGES: Readonly<Record<ReasonCode, string>>;
 
+export function formatDurationTooLong(durationMin: number): string;
+
 export function validateRequest(
   input: CheckInput,
   ctx: { day: string; now: number },

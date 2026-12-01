@@ -22,8 +22,27 @@ export const MESSAGES = Object.freeze({
   INTERNAL: 'Unavailable — the request could not be evaluated.',
 });
 
-function invalid(reasonCode) {
-  return { ok: false, result: { available: false, reasonCode, message: MESSAGES[reasonCode], kind: 'validation' } };
+function invalid(reasonCode, message = MESSAGES[reasonCode]) {
+  return { ok: false, result: { available: false, reasonCode, message, kind: 'validation' } };
+}
+
+/**
+ * Feedback for AC2/AC6 when the duration is over the limit (Issue #1).
+ * The generic MESSAGES.DURATION_TOO_LONG text only repeats the limit; this one also
+ * echoes what was entered, says how far over the limit it is and what to do next.
+ * Falls back to the generic text if the amount is not a usable number.
+ */
+export function formatDurationTooLong(durationMin) {
+  if (!Number.isFinite(durationMin) || !Number.isInteger(durationMin) || durationMin <= MAX_DURATION_MIN) {
+    return MESSAGES.DURATION_TOO_LONG;
+  }
+  const over = durationMin - MAX_DURATION_MIN;
+  const unit = over === 1 ? 'minute' : 'minutes';
+  return (
+    `Duration must be at most ${MAX_DURATION_MIN} minutes — you entered ${durationMin}, ` +
+    `which is ${over} ${unit} over the limit. Shorten the request to ${MAX_DURATION_MIN} minutes ` +
+    `or book two shorter slots.`
+  );
 }
 
 function parseDuration(value) {
@@ -42,7 +61,7 @@ export function validateRequest(input, { day, now }) {
   const duration = parseDuration(input.durationMin);
   if (!Number.isFinite(duration) || !Number.isInteger(duration)) return invalid('INVALID_DURATION');
   if (duration <= 0) return invalid('DURATION_NOT_POSITIVE');
-  if (duration > MAX_DURATION_MIN) return invalid('DURATION_TOO_LONG');
+  if (duration > MAX_DURATION_MIN) return invalid('DURATION_TOO_LONG', formatDurationTooLong(duration));
 
   return { ok: true, startMs, endMs: startMs + duration * MINUTE };
 }
