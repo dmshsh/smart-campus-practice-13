@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "node --test src/availability.test.js src/time.test.js src/explain.test.js src/contract.test.js",
+    "test:cases": "node scripts/practice13-cases.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },

@@ -33,7 +33,9 @@ function invalid(reasonCode, message = MESSAGES[reasonCode]) {
  * Falls back to the generic text if the amount is not a usable number.
  */
 export function formatDurationTooLong(durationMin) {
-  if (!Number.isFinite(durationMin) || !Number.isInteger(durationMin) || durationMin <= MAX_DURATION_MIN) {
+  // Number.isSafeInteger also rules out NaN, Infinity, non-integers and values large enough
+  // to be printed in exponent notation (1e21 would otherwise reach the user as "1e+21").
+  if (!Number.isSafeInteger(durationMin) || durationMin <= MAX_DURATION_MIN) {
     return MESSAGES.DURATION_TOO_LONG;
   }
   const over = durationMin - MAX_DURATION_MIN;
@@ -41,7 +43,7 @@ export function formatDurationTooLong(durationMin) {
   return (
     `Duration must be at most ${MAX_DURATION_MIN} minutes — you entered ${durationMin}, ` +
     `which is ${over} ${unit} over the limit. Shorten the request to ${MAX_DURATION_MIN} minutes ` +
-    `or book two shorter slots.`
+    `or split it into shorter bookings.`
   );
 }
 

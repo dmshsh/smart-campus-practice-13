@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checkRoom, validateRequest, formatDurationTooLong, MESSAGES } from './contract.js';
+import { MAX_DURATION_MIN } from './availability.js';
 import { NOW, DAY, ROOM, BOOKINGS } from './fixtures.js';
 
 const ctx = { room: ROOM, bookings: BOOKINGS, day: DAY, now: NOW };
@@ -96,56 +97,114 @@ test('E10 validateRequest computes end = start + duration', () => {
   assert.equal(v.endMs - v.startMs, 45 * 60 * 1000);
 });
 
+
 // ---------------------------------------------------------------------------
 // Practice #13 — Issue #2: regression tests for the 121-minute feedback.
-// T5 above only pins the reason code. These pin the *message* the user reads,
-// so the improvement from Issue #1 cannot silently regress to the generic text.
+//
+// R1-R3 are the actual regression guards: each one fails if the Issue #1 fix is
+// reverted (see docs/evidence/04-sensitivity-new-tests-vs-baseline.txt).
+// R4-R10 are boundary and guard tests around that behaviour; they are not
+// expected to fail on revert and are not claimed to be.
+//
+// The limit is read from MAX_DURATION_MIN rather than hardcoded, so changing the
+// rule does not turn these into false failures (AI test review, finding T6).
 // ---------------------------------------------------------------------------
 
+const atMost = new RegExp(`at most ${MAX_DURATION_MIN} minutes`);
+const entered = (n) => new RegExp(`you entered ${n}\\b`);
+
 test('R1 duration 121 -> message names the limit, the entered value and how far over', () => {
-  const r = run('09:00', 121);
-  assert.equal(r.kind, 'validation');
-  assert.equal(r.reasonCode, 'DURATION_TOO_LONG');
-  assert.equal(r.available, false);
-  assert.match(r.message, /at most 120 minutes/);
-  assert.match(r.message, /you entered 121/);
-  assert.match(r.message, /1 minute over the limit/);
-  assert.match(r.message, /book two shorter slots/);
+  // Both input shapes: the UI always passes a string (App.tsx keeps duration in state
+  // as text), the contract is also called with numbers from tests and scripts.
+  for (const durationMin of [121, '121']) {
+    const r = run('09:00', durationMin);
+    assert.equal(r.kind, 'validation', String(durationMin));
+    assert.equal(r.reasonCode, 'DURATION_TOO_LONG', String(durationMin));
+    assert.equal(r.available, false, String(durationMin));
+    assert.match(r.message, atMost, String(durationMin));
+    assert.match(r.message, entered(121), String(durationMin));
+    assert.match(r.message, /\b1 minute over the limit\b/, String(durationMin));
+    assert.match(r.message, /split it into shorter bookings/, String(durationMin));
+  }
 });
 
 test('R2 duration 121 message is no longer the generic text', () => {
   assert.notEqual(run('09:00', 121).message, MESSAGES.DURATION_TOO_LONG);
 });
 
-test('R3 over-limit minutes are pluralised (145 -> "25 minutes over")', () => {
-  assert.match(run('09:00', 145).message, /you entered 145, which is 25 minutes over the limit/);
+test('R3 the over-limit amount is correct and pluralised', () => {
+  const expected = [
+    [121, '1 minute over the limit'],
+    [122, '2 minutes over the limit'],
+    [145, '25 minutes over the limit'],
+  ];
+  for (const [durationMin, phrase] of expected) {
+    const m = run('09:00', durationMin).message;
+    assert.match(m, entered(durationMin), String(durationMin));
+    assert.match(m, new RegExp(phrase), String(durationMin));
+  }
 });
 
-test('R4 duration 120 stays valid and never shows the too-long message', () => {
-  // 11:00 + 120 min = 13:00 — touches the 10:00-11:00 and 13:00-14:00 bookings only at
-  // their endpoints, so the 120-minute boundary is exercised on a genuinely free slot.
-  const r = run('11:00', 120);
-  assert.equal(r.kind, 'decision');
-  assert.equal(r.reasonCode, 'OK');
-  assert.doesNotMatch(r.message, /over the limit/);
+test('R4 the 120-minute boundary is accepted and reads differently from 121', () => {
+  // 11:00 + 120 = 13:00 touches the 10:00-11:00 and 13:00-14:00 bookings only at their
+  // endpoints, so the boundary is exercised on a genuinely free slot.
+  const ok = run('11:00', 120);
+  assert.equal(ok.kind, 'decision');
+  assert.equal(ok.reasonCode, 'OK');
+  assert.equal(ok.message, MESSAGES.OK);
+  assert.notEqual(ok.message, run('09:00', 121).message);
 });
 
-test('R5 duration 0 keeps its own message, not the too-long one', () => {
+test('R5 duration 119 just under the limit is still accepted', () => {
+  assert.equal(run('11:00', MAX_DURATION_MIN - 1).reasonCode, 'OK');
+});
+
+test('R6 duration 0 keeps its own message, not the too-long one', () => {
   const r = run('09:00', 0);
   assert.equal(r.reasonCode, 'DURATION_NOT_POSITIVE');
   assert.equal(r.message, MESSAGES.DURATION_NOT_POSITIVE);
 });
 
-test('R6 formatDurationTooLong falls back to the generic text for unusable input', () => {
-  for (const d of [120, 0, -1, 120.5, NaN, Infinity]) {
+test('R7 formatDurationTooLong, called directly, falls back for unusable input', () => {
+  // These values never reach the formatter through checkRoom - validateRequest rejects
+  // them first - but the function is exported, so its guard is part of the API surface.
+  for (const d of [MAX_DURATION_MIN, 0, -1, 120.5, NaN, Infinity, 1e21, '121']) {
     assert.equal(formatDurationTooLong(d), MESSAGES.DURATION_TOO_LONG, String(d));
   }
-  assert.equal(formatDurationTooLong(121) === MESSAGES.DURATION_TOO_LONG, false);
+  assert.notEqual(formatDurationTooLong(121), MESSAGES.DURATION_TOO_LONG);
 });
 
-test('R7 an over-limit request does not touch the bookings (AC5)', () => {
-  const frozen = Object.freeze(BOOKINGS.map((b) => Object.freeze({ ...b })));
-  const r = checkRoom({ startTime: '09:00', durationMin: 121 }, { ...ctx, bookings: frozen });
+test('R8 a very large duration falls back instead of printing exponent notation', () => {
+  // Number.isInteger(1e21) is true, so the first version of the guard let "1e+21"
+  // reach the user. Number.isSafeInteger does not (AI security review, finding S3).
+  assert.equal(formatDurationTooLong(1e21), MESSAGES.DURATION_TOO_LONG);
+  assert.doesNotMatch(formatDurationTooLong(999999), /e\+/);
+});
+
+test('R9 the message stays within the length the UI is designed for', () => {
+  // The duration field is maxLength=6, so six digits is the longest value a user can echo.
+  assert.ok(run('09:00', 999999).message.length <= 280, run('09:00', 999999).message.length);
+});
+
+test('R10 an over-limit request short-circuits before the bookings are read (AC5)', () => {
+  // The point is not only that bookings are unchanged, but that validation returns before
+  // checkAvailability is reached at all. A proxy that throws on any read proves it.
+  const trap = new Proxy([], {
+    get(target, prop) {
+      if (prop === 'length' || prop === Symbol.iterator) throw new Error('bookings were read');
+      return target[prop];
+    },
+  });
+  const r = checkRoom({ startTime: '09:00', durationMin: 121 }, { ...ctx, bookings: trap });
   assert.equal(r.reasonCode, 'DURATION_TOO_LONG');
+  assert.equal(JSON.stringify(BOOKINGS), snapshot);
+});
+
+test('R11 a decision that does read the bookings still does not mutate them (AC5)', () => {
+  const copy = BOOKINGS.map((b) => Object.freeze({ ...b }));
+  const frozen = Object.freeze(copy);
+  const r = checkRoom({ startTime: '10:30', durationMin: 30 }, { ...ctx, bookings: frozen });
+  assert.equal(r.reasonCode, 'OVERLAP');
+  assert.deepEqual(frozen, BOOKINGS);
   assert.equal(JSON.stringify(BOOKINGS), snapshot);
 });
