@@ -30,6 +30,12 @@ The team change for this practice, as set by the task: **improve the validation 
 | #2 regression test for 121 minutes | `fix/duration-feedback` | `fcaf09a` (tests), `01c381e` (rewrite after review) | #4 | same | same |
 | #3 wording drift in `explain.js` | — | — | opened from the review, not implemented | — | — |
 
+Team: Amangeldy Dinmukhammed — author of the change and of the tests, and the written review
+pass — and Ruslan Alpenov, listed as the group's second member in the role of reviewer. There
+is no commit, review or comment from Ruslan in this repository, so the independent-approval
+gate is recorded throughout this report as **not satisfied**; the written review in the pull
+request thread is the author's own.
+
 | Reference | Value |
 |---|---|
 | Baseline commit | `f4432c2` — `chore: baseline import of Smart Campus Room Availability Checker` |
@@ -119,9 +125,12 @@ C4 and C11 (`docs/evidence/06-sensitivity-vs-baseline.txt`). R4–R11 are bounda
 tests and are **not** claimed to fail on revert — that distinction is written into the test
 file itself, after the AI review pointed out that the original comment overclaimed.
 
-**Not run:** `npm run typecheck`, `npm run lint`, `npm run build`. The environment used for
-this practice has no network access, so `npm install` cannot fetch TypeScript, ESLint or Vite.
-This is recorded as an unticked box on the pull request rather than reported as a pass.
+**`npm run typecheck`, `npm run lint`, `npm run build`:** these could not run in the
+environment used to prepare the branch, which has no network access, so `npm install` could
+not fetch TypeScript, ESLint or Vite there. The author ran all three locally after the merge
+and reported them passing. The raw output is not committed, so this report states it as the
+author's local run rather than as evidence in the repository — the distinction matters,
+because every other number in this report can be re-derived from a file in `docs/evidence/`.
 
 ## Task 05 — Open a pull request
 
